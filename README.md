@@ -149,17 +149,30 @@ if (guarantees_zero(prev)
 
 ## Performance
 
-Measured time per match in nanoseconds (v0.9.6, Apple M5 Pro, Apple Clang 17, `-O2`; lower is better):
+Patternia compiles a match to the dispatch you would write by hand:
+dense literals and `std::variant` alternatives become jump tables, and
+CI checks the generated code for these shapes.
+
+Time per match in nanoseconds from the CI benchmark (v1.0.0-rc.1,
+GitHub-hosted `ubuntu-24.04`, GCC, `-O3`; lower is better). The
+hand-written column is the fastest of `switch` and `if` chains:
 
 | Scenario | Patternia | Hand-written | `std::visit` |
 |---|---:|---:|---:|
-| 64 dense integer literals | 0.92 | 0.92 (`switch`) | — |
-| 32-alternative variant | 0.90 | 0.91 (`switch` on `index()`) | — |
-| 16-alternative event variant | 1.31 | 1.32 | 2.19 |
-| Protocol router (variant with guards) | 0.89 | 0.83 (`if` chain) | 1.00 |
-| Packet classification (struct members, guards) | 1.15 | 1.56 (`switch`) | — |
+| 32-alternative variant | 0.91 | 0.90 | 6.77 |
+| Variant, mixed handlers | 0.98 | 1.02 | 1.10 |
+| Variant with guards | 1.42 | 1.52 | 1.50 |
+| Packet classification (struct members) | 1.45 | 1.46 | — |
+| Protocol router (variant with guards) | 2.00 | 1.63 | 1.47 |
+| Command parser | 2.63 | 2.21 | 1.92 |
 
-See the [Performance Tuning Guide](https://patternia.cc/guide/performance-tuning/), [Performance Notes](https://patternia.cc/performance/), and the live [CI benchmark report](https://github.com/patternia/patternia/blob/bench-charts/latest.md).
+Routers and parsers that test many guards in sequence are still about
+20% slower than the hand-written version and about 35% slower than
+`std::visit`.
+
+See the live [CI benchmark report](https://github.com/patternia/patternia/blob/bench-charts/latest.md),
+the [Performance Notes](https://patternia.cc/performance/) and the
+[Performance Tuning Guide](https://patternia.cc/guide/performance-tuning/).
 
 ## Quick Install
 
