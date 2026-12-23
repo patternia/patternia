@@ -234,6 +234,8 @@ set(PTN_COMPILE_FAIL_CASES
   compile_fail/exhaustive_enum_missing_value.cpp
   compile_fail/exhaustive_tuple_missing_combination.cpp
   compile_fail/exhaustive_tuple_redundant_case.cpp
+  compile_fail/redundant_tuple_variant_element.cpp
+  compile_fail/redundant_tuple_partial_cover.cpp
   compile_fail/exhaustive_nested_missing_value.cpp
   compile_fail/redundant_nested_value.cpp
   compile_fail/range_reversed_bounds.cpp
