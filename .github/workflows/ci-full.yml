@@ -11,6 +11,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Most tests start a compiler of their own (compile_fail, codegen), so
+# running them one by one takes longer than the build.
+env:
+  CTEST_PARALLEL_LEVEL: 4
+
 jobs:
   changes:
     name: changes
@@ -78,20 +83,6 @@ jobs:
           - os: ubuntu-24.04
             compiler: clang-18
             cxx: clang++-18
-            std: 26
-
-          # ===== macOS: Apple Clang =====
-          - os: macos-latest
-            compiler: apple-clang
-            std: 17
-          - os: macos-latest
-            compiler: apple-clang
-            std: 20
-          - os: macos-latest
-            compiler: apple-clang
-            std: 23
-          - os: macos-latest
-            compiler: apple-clang
             std: 26
 
           # ===== Windows: MSVC =====
@@ -187,18 +178,6 @@ jobs:
             -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} \
             -DPTN_SKIP_COMPILER_CHECK=ON
 
-      # macOS: configure (Apple Clang)
-      - name: Configure CMake (macOS)
-        if: needs.changes.outputs.code == 'true' && runner.os == 'macOS'
-        run: |
-          clang++ --version
-          cmake -S . -B build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_CXX_STANDARD=${{ matrix.std }} \
-            -DPTN_BUILD_TESTS=ON \
-            -DPTN_BUILD_BENCHMARKS=OFF \
-            -DPTN_SKIP_COMPILER_CHECK=ON
-
       - name: Build
         if: needs.changes.outputs.code == 'true'
         run: cmake --build build --config Release --parallel
@@ -230,27 +209,80 @@ jobs:
           name: test-log-${{ matrix.os }}-${{ matrix.compiler }}-cxx${{ matrix.std }}
           path: build/Testing/Temporary/LastTest.log
 
+  # All standards on one runner: GitHub cancels a job that waits 15
+  # minutes for a macOS runner, and with one job per standard a single
+  # missing runner failed the whole matrix.
+  apple-clang:
+    name: "apple-clang C++17-26"
+    runs-on: macos-latest
+    needs: changes
+    steps:
+      - name: Checkout repository
+        if: needs.changes.outputs.code == 'true'
+        uses: actions/checkout@v4
+
+      - name: Build and test each standard
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          clang++ --version
+          failed=""
+          for std in 17 20 23 26; do
+            echo "::group::C++$std"
+            result=passed
+            cmake -S . -B "build/$std" \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_CXX_STANDARD="$std" \
+              -DPTN_BUILD_TESTS=ON \
+              -DPTN_BUILD_BENCHMARKS=OFF \
+              -DPTN_SKIP_COMPILER_CHECK=ON \
+              && cmake --build "build/$std" --parallel \
+              && ctest --test-dir "build/$std" --output-on-failure \
+              || result=failed
+            echo "::endgroup::"
+            echo "C++$std $result"
+            if [[ "$result" == failed ]]; then
+              failed="$failed C++$std"
+            fi
+          done
+          if [[ -n "$failed" ]]; then
+            echo "::error::Failed with Apple Clang:$failed"
+            exit 1
+          fi
+
+      - name: Upload test logs (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-log-apple-clang
+          path: build/*/Testing/Temporary/LastTest.log
+
   # Single summary gate for branch protection so adding, renaming, or
   # removing matrix entries automatically stays protected without
   # updating required_status_checks every time.
   full-matrix:
     name: CI Full Matrix
     runs-on: ubuntu-24.04
-    needs: [changes, build-and-test]
+    needs: [changes, build-and-test, apple-clang]
     if: always()
     steps:
       - name: Verify full matrix result
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
           MATRIX_RESULT: ${{ needs.build-and-test.result }}
+          APPLE_RESULT: ${{ needs.apple-clang.result }}
         run: |
           echo "changes: $CHANGES_RESULT"
           echo "build-and-test: $MATRIX_RESULT"
+          echo "apple-clang: $APPLE_RESULT"
           if [[ "$CHANGES_RESULT" != "success" ]]; then
             echo "changes job did not succeed ($CHANGES_RESULT)."
             exit 1
           fi
           if [[ "$MATRIX_RESULT" != "success" && "$MATRIX_RESULT" != "skipped" ]]; then
             echo "One or more matrix jobs failed ($MATRIX_RESULT)."
+            exit 1
+          fi
+          if [[ "$APPLE_RESULT" != "success" && "$APPLE_RESULT" != "skipped" ]]; then
+            echo "The Apple Clang job did not succeed ($APPLE_RESULT)."
             exit 1
           fi
