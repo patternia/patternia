@@ -1939,6 +1939,7 @@ and how to fix each one.</p>
 <h2 id="1-writing-0-1-instead-of-ptneq0-1">1. Writing <code>0 &gt;&gt; 1</code> instead of <code>ptn::eq&lt;0&gt; &gt;&gt; 1</code><a class="headerlink" href="#1-writing-0-1-instead-of-ptneq0-1" title="Permanent link">&para;</a></h2>
 <p>In C++, <code>operator&gt;&gt;</code> cannot be overloaded when both operands are built-in
 types, so <code>0 &gt;&gt; 1</code> is parsed as a bit shift (<code>0</code>), not a Patternia case.</p>
+<!-- snippet: error "expected a case created with" -->
 <div class="highlight"><pre><span></span><code><span class="c1">// Error: 0 &gt;&gt; 1 evaluates to int(0), which is not a case</span>
 <span class="n">ptn</span><span class="o">::</span><span class="n">match</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">on</span><span class="p">(</span>
 <span class="w">  </span><span class="mi">0</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
@@ -1957,6 +1958,7 @@ types, so <code>0 &gt;&gt; 1</code> is parsed as a bit shift (<code>0</code>), n
 <hr />
 <h2 id="passing-runtime-value-to-val">2. Passing a runtime variable to <code>ptn::eq&lt;V&gt;</code><a class="headerlink" href="#passing-runtime-value-to-val" title="Permanent link">&para;</a></h2>
 <p><code>ptn::eq&lt;V&gt;</code> takes a compile-time constant template argument.</p>
+<!-- snippet: error -->
 <div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_target</span><span class="p">();</span>
 <span class="c1">// Error: 'target' is not a constant expression</span>
 <span class="n">ptn</span><span class="o">::</span><span class="n">match</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">on</span><span class="p">(</span><span class="n">ptn</span><span class="o">::</span><span class="n">eq</span><span class="o">&lt;</span><span class="n">target</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="nb">false</span><span class="p">);</span>
@@ -1972,6 +1974,7 @@ checked <code>on&lt;ptn::within&lt;L, H&gt;&gt;</code>, and tuples/nested combin
 Patternia checks exhaustiveness at compile time and names the missing case in
 the diagnostic. For open types (<code>int</code>, <code>std::string</code>, wider enums), a total
 fallback (<code>_</code> or <code>$</code>) is required.</p>
+<!-- snippet: error "non-exhaustive match" -->
 <div class="highlight"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">Color</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Red</span><span class="p">,</span><span class="w"> </span><span class="n">Green</span><span class="p">,</span><span class="w"> </span><span class="n">Blue</span><span class="w"> </span><span class="p">};</span>
 
 <span class="c1">// Error: missing case Color::Blue</span>
@@ -1991,6 +1994,7 @@ fallback (<code>_</code> or <code>$</code>) is required.</p>
 <h2 id="4-redundant-unreachable-case">4. Redundant / unreachable case<a class="headerlink" href="#4-redundant-unreachable-case" title="Permanent link">&para;</a></h2>
 <p>On any checkable subject, a case that earlier cases already cover is a
 compile-time error:</p>
+<!-- snippet: error "redundant case" -->
 <div class="highlight"><pre><span></span><code><span class="c1">// Error: second ptn::is&lt;int&gt; is unreachable</span>
 <span class="n">ptn</span><span class="o">::</span><span class="n">match</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">on</span><span class="p">(</span>
 <span class="w">  </span><span class="n">ptn</span><span class="o">::</span><span class="n">is</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w">         </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
@@ -2006,6 +2010,7 @@ before the broader one.</p>
 <h2 id="5-parsed-as-a-c-attribute-in-lambda-guards">5. <code>[[</code> parsed as a C++ attribute in lambda guards<a class="headerlink" href="#5-parsed-as-a-c-attribute-in-lambda-guards" title="Permanent link">&para;</a></h2>
 <p>Writing a lambda immediately inside <code>[...]</code> creates <code>[[</code>, which C++ parses as
 the start of an attribute:</p>
+<!-- snippet: error -->
 <div class="highlight"><pre><span></span><code><span class="c1">// Error: syntax error because `[[` starts an attribute</span>
 <span class="n">pt</span><span class="p">(</span><span class="n">$</span><span class="p">,</span><span class="w"> </span><span class="n">$</span><span class="p">)[[](</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">y</span><span class="p">;</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
@@ -2017,7 +2022,11 @@ the start of an attribute:</p>
 <p>When <code>ptn::match(x)</code> deduces its return type, all handlers must share a common
 type (<code>std::common_type</code>). Distinct <code>std::variant</code> alternatives or mixed
 <code>int</code> / <code>const char *</code> fail to deduce:</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// Error: no common type between Started and Stopped</span>
+<!-- snippet: error "common_type" -->
+<div class="highlight"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">Action</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Start</span><span class="p">,</span><span class="w"> </span><span class="n">Stop</span><span class="w"> </span><span class="p">};</span>
+<span class="n">Action</span><span class="w"> </span><span class="n">action</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Action</span><span class="o">::</span><span class="n">Start</span><span class="p">;</span>
+
+<span class="c1">// Error: no common type between Started and Stopped</span>
 <span class="n">ptn</span><span class="o">::</span><span class="n">match</span><span class="p">(</span><span class="n">action</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">on</span><span class="p">(</span>
 <span class="w">  </span><span class="n">ptn</span><span class="o">::</span><span class="n">eq</span><span class="o">&lt;</span><span class="n">Action</span><span class="o">::</span><span class="n">Start</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">Started</span><span class="p">{},</span>
 <span class="w">  </span><span class="n">ptn</span><span class="o">::</span><span class="n">eq</span><span class="o">&lt;</span><span class="n">Action</span><span class="o">::</span><span class="n">Stop</span><span class="o">&gt;</span><span class="w">  </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">Stopped</span><span class="p">{}</span>
@@ -2054,6 +2063,7 @@ type (<code>std::common_type</code>). Distinct <code>std::variant</code> alterna
 <h2 id="8-handler-arity-mismatch">8. Handler arity mismatch<a class="headerlink" href="#8-handler-arity-mismatch" title="Permanent link">&para;</a></h2>
 <p>The lambda's parameter count must match the bindings produced by the pattern
 (left to right):</p>
+<!-- snippet: cases -->
 <div class="highlight"><pre><span></span><code><span class="k">constexpr</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">pt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ptn</span><span class="o">::</span><span class="n">has</span><span class="o">&lt;&amp;</span><span class="n">Point</span><span class="o">::</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">Point</span><span class="o">::</span><span class="n">y</span><span class="o">&gt;</span><span class="p">;</span>
 
 <span class="c1">// Error: pt($, $) binds 2 ints, handler takes 1</span>
