@@ -10,6 +10,7 @@ and how to fix each one.
 In C++, `operator>>` cannot be overloaded when both operands are built-in
 types, so `0 >> 1` is parsed as a bit shift (`0`), not a Patternia case.
 
+<!-- snippet: error "expected a case created with" -->
 ```cpp
 // Error: 0 >> 1 evaluates to int(0), which is not a case
 ptn::match(x) | on(
@@ -37,6 +38,7 @@ ptn::match(x) | on(
 
 `ptn::eq<V>` takes a compile-time constant template argument.
 
+<!-- snippet: error -->
 ```cpp
 int target = get_target();
 // Error: 'target' is not a constant expression
@@ -60,6 +62,7 @@ Patternia checks exhaustiveness at compile time and names the missing case in
 the diagnostic. For open types (`int`, `std::string`, wider enums), a total
 fallback (`_` or `$`) is required.
 
+<!-- snippet: error "non-exhaustive match" -->
 ```cpp
 enum class Color : std::uint8_t { Red, Green, Blue };
 
@@ -86,6 +89,7 @@ Also note: runtime patterns (`ptn::eq<>(Color::Red)`) and guarded cases
 On any checkable subject, a case that earlier cases already cover is a
 compile-time error:
 
+<!-- snippet: error "redundant case" -->
 ```cpp
 // Error: second ptn::is<int> is unreachable
 ptn::match(v) | on(
@@ -108,6 +112,7 @@ before the broader one.
 Writing a lambda immediately inside `[...]` creates `[[`, which C++ parses as
 the start of an attribute:
 
+<!-- snippet: error -->
 ```cpp
 // Error: syntax error because `[[` starts an attribute
 pt($, $)[[](int x, int y) { return x == y; }] >> true
@@ -127,7 +132,11 @@ When `ptn::match(x)` deduces its return type, all handlers must share a common
 type (`std::common_type`). Distinct `std::variant` alternatives or mixed
 `int` / `const char *` fail to deduce:
 
+<!-- snippet: error "common_type" -->
 ```cpp
+enum class Action : std::uint8_t { Start, Stop };
+Action action = Action::Start;
+
 // Error: no common type between Started and Stopped
 ptn::match(action) | on(
   ptn::eq<Action::Start> >> Started{},
@@ -175,6 +184,7 @@ ptn::match(v) | on(
 The lambda's parameter count must match the bindings produced by the pattern
 (left to right):
 
+<!-- snippet: cases -->
 ```cpp
 constexpr auto pt = ptn::has<&Point::x, &Point::y>;
 

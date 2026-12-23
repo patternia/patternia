@@ -53,6 +53,7 @@ struct Point {
 
 constexpr auto pt = ptn::has<&Point::x, &Point::y>;
 
+Point p{3, 3};
 ptn::match(p) | on(
   pt($, $)[([](int x, int y) { return x == y; })] >> "diagonal",
   _ >> "other"
