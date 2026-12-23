@@ -280,6 +280,28 @@ TEST(Exhaustiveness, OverlappingCasesThatStayReachableCompile) {
   EXPECT_EQ(o(std::nullopt), 3);
 }
 
+// Cases of a tuple that overlap an earlier one but keep a
+// combination, or a value of one, for themselves.
+TEST(Exhaustiveness, OverlappingTupleCasesThatStayReachableCompile) {
+  using Value = std::variant<int, std::string>;
+  auto r      = [](const Value &v, bool b) {
+    return match(v, b)
+           | on(tup(is<int>, eq<true>) >> 1,
+                tup(is<int>(0), _) >> 2, // (int, false) is open
+                tup(is<int>($[_ > 0]), _)
+                    >> 3, // guards cover nothing
+                tup(is<int>, _) >> 4,
+                tup(_, eq<true>) >> 5, // only (string, true) is left
+                _ >> 6);
+  };
+  EXPECT_EQ(r(0, true), 1);
+  EXPECT_EQ(r(0, false), 2);
+  EXPECT_EQ(r(7, false), 3);
+  EXPECT_EQ(r(-7, false), 4);
+  EXPECT_EQ(r(std::string("s"), true), 5);
+  EXPECT_EQ(r(std::string("s"), false), 6);
+}
+
 namespace enum_tests {
   enum class Coin : std::uint8_t {
     Penny,

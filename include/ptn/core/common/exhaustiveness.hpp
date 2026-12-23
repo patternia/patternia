@@ -515,23 +515,24 @@ namespace ptn::detail::core::common::detail::coverage {
       : std::bool_constant<covers_alt_v<P, std::variant<Ts...>, I>> {
   };
 
-  // Case K cannot be selected in state I.
-  template <typename S,
-            typename Ps,
-            std::size_t K,
-            std::size_t I,
-            typename Earlier = std::make_index_sequence<K>>
-  struct unreachable_in;
-  template <typename S,
-            typename Ps,
-            std::size_t K,
-            std::size_t I,
-            std::size_t... J>
-  struct unreachable_in<S, Ps, K, I, std::index_sequence<J...>>
-      : std::bool_constant<
-            !may_match_v<std::tuple_element_t<K, Ps>, S, I>
-            || (covers<std::tuple_element_t<J, Ps>, S, I>::value
-                || ...)> {};
+  // State I is covered by one of the earlier cases J...
+  template <typename S, typename Ps, std::size_t I, typename Earlier>
+  struct covered_earlier;
+  template <typename S, typename Ps, std::size_t I, std::size_t... J>
+  struct covered_earlier<S, Ps, I, std::index_sequence<J...>>
+      : std::bool_constant<(
+            covers<std::tuple_element_t<J, Ps>, S, I>::value
+            || ...)> {};
+
+  // Case K cannot be selected in state I. The earlier cases are only
+  // looked at in a state that case K may match.
+  template <typename S, typename Ps, std::size_t K, std::size_t I>
+  struct unreachable_in
+      : std::disjunction<
+            std::bool_constant<
+                !may_match_v<std::tuple_element_t<K, Ps>, S, I>>,
+            covered_earlier<S, Ps, I, std::make_index_sequence<K>>> {
+  };
 
   template <typename S,
             typename Ps,
@@ -755,6 +756,29 @@ namespace ptn::detail::core::common::detail::coverage {
                 I,
                 std::enable_if_t<tuple_states<S>::checkable>>
       : tuple_covers<canonical_t<P>, S, I> {};
+
+  // tup(...) may match state I only when each element pattern may
+  // match its part.
+  template <typename Es, typename Digits, typename... Ps>
+  struct elements_may_match;
+  template <typename... Es, std::size_t... D, typename... Ps>
+  struct elements_may_match<std::tuple<Es...>,
+                            std::index_sequence<D...>,
+                            Ps...>
+      : std::conjunction<may_match<canonical_t<Ps>, Es, D>...> {};
+
+  template <typename... Ps, typename S, std::size_t I>
+  struct may_match<
+      pat::detail::tuple_pattern<Ps...>,
+      S,
+      I,
+      std::enable_if_t<
+          tuple_states<S>::checkable
+          && pat::detail::has_tuple_size<S, sizeof...(Ps)>::value>>
+      : elements_may_match<
+            typename tuple_states<S>::elements,
+            typename tuple_states<S>::template digits<I>,
+            Ps...> {};
 
   // --- Variants and nullable subjects whose values have states of
   // their own: state I is the pair (outer, inner) of an alternative,
