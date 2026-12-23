@@ -28,7 +28,9 @@ import os
 import subprocess
 import sys
 
-# Files and directories no CI job builds, tests or reads.
+# Files and directories no filtered CI job builds, tests or reads. The
+# examples in the docs are compiled by docs-examples.yml, which always
+# runs.
 NON_CODE_PREFIXES = (
     "docs/",
     "ai/",

@@ -231,3 +231,21 @@ Run its unit tests with:
 ```bash
 python3 -m unittest discover -s scripts -p 'test_*.py' -v
 ```
+
+## Documentation examples
+
+`check_docs.py` compiles every C++ block of `README.md` and `docs/`,
+except the changelog and the performance notes, against the current
+headers. CI runs it with GCC and Clang on every pull request:
+
+```bash
+python3 scripts/check_docs.py --compiler clang++ docs/api.md
+```
+
+A block that includes Patternia is compiled as a whole file. Any other
+block may use the names in `tests/docs/context.hpp`; add a type or
+variable there when an example needs one it does not show. A hidden
+comment on the line before a block marks an example that must not
+compile, needs C++20 or cannot be checked, for example
+`<!-- snippet: error "redundant case" -->`. The script's docstring
+lists all markers.

@@ -74,10 +74,12 @@ does. Every handler result must be convertible to `R`; deduced
 enum class Action { Start, Stop };
 using Result = std::variant<Started, Stopped>;
 
-ptn::match<Result>(action) | on(
-  ptn::eq<Action::Start> >> Started{},
-  _                      >> Stopped{}
-);
+Result run(Action action) {
+  return ptn::match<Result>(action) | on(
+    ptn::eq<Action::Start> >> Started{},
+    _                      >> Stopped{}
+  );
+}
 ```
 
 Result typing is independent of coverage: `match<R>` neither supplies a
@@ -96,7 +98,9 @@ and add no rules of their own.
 
 ```cpp
 struct Point { int x; int y; };
+constexpr auto pt = ptn::has<&Point::x, &Point::y>;
 
+Point p{3, 4};
 ptn::match(p) | on($(pt) >> ptn::to<Point>, _ >> ptn::to<Point>);
 ptn::match(n) | on($ >> (_ * 2 + 1) | ptn::to<Celsius>);
 ptn::match(text) | on($ >> _ | parse);
@@ -123,6 +127,7 @@ only spelling.
 When a pattern binds nothing, a handler can accept the narrowed value
 directly without wrapping the pattern in `$(...)`:
 
+<!-- snippet: cases -->
 ```cpp
 ptn::is<Circle> >> [](const Circle &c) { return c.r; }
 ptn::is<Circle> >> [](const auto &c) { return c.r; }
@@ -543,6 +548,7 @@ replaced by `ptn::eq<V>` and `ptn::eq<>(x)` (#167).
   subpattern positions bind the slot they are written in and need no
   block-scope declaration, so they also work in `PTN_ON`:
 
+  <!-- snippet: skip removed API -->
   ```cpp
   pt[x == 0 && y == 0]   // removed
   pt(0, 0)               // subpattern literals
@@ -582,6 +588,7 @@ This extends the ownership and binding work introduced in v0.9.6.
 When the compiler supports C++26 static reflection, the same structural
 API accepts reflections in place of pointers to members:
 
+<!-- snippet: skip needs C++26 reflection -->
 ```cpp
 constexpr auto pt = ptn::has<^^Point::x, ^^Point::y>;
 ptn::match(p) | on(pt($, 0) >> [](int x) { return x; }, _ >> 0);
@@ -603,6 +610,7 @@ its positional fields together. For a variant it first selects `T`;
 for a direct `T` subject it destructures that object. It lowers to the
 same structural patterns, bindings, and coverage analysis as `ptn::has`.
 
+<!-- snippet: skip proposed API -->
 ```cpp
 ptn::match(event) | on(
   (ptn::is<Quit> || ptn::of<Key>('q', true)) >> quit,

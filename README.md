@@ -79,6 +79,7 @@ From the static linter pass in the bundled [Brainfuck compiler example](examples
 
 **Patternia 1.0**
 
+<!-- snippet: with readme_lint.hpp -->
 ```cpp
 using W = WarningKind;
 
@@ -108,6 +109,7 @@ auto warn = ptn::match<std::optional<W>>(
 
 **Standard C++17**
 
+<!-- snippet: with readme_lint.hpp -->
 ```cpp
 using W = WarningKind;
 std::optional<W> warn;

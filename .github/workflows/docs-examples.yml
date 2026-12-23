@@ -1,0 +1,32 @@
+name: docs examples
+
+# Compiles the C++ examples in README.md and docs/. Runs for every pull
+# request: a change to the docs or to the headers can break an example.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-examples:
+    name: docs examples (${{ matrix.compiler }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Compile the examples
+        run: python3 scripts/check_docs.py --compiler ${{ matrix.compiler }}

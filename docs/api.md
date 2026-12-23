@@ -199,6 +199,7 @@ double area(const Shape &s) {
   can never be selected and does not compile. The diagnostic names its
   position, counted from 1, as `redundant_case<2>`:
 
+  <!-- snippet: error "redundant case" -->
   ```cpp
   ptn::match(v) | on(
     ptn::is<int> >> 1,
@@ -327,10 +328,12 @@ common type of their own.
 enum class Action { Start, Stop };
 using Transition = std::variant<Started, Stopped>;
 
-Transition next = ptn::match<Transition>(action) | on(
-  ptn::eq<Action::Start> >> Started{},
-  _                      >> Stopped{}
-);
+Transition next(Action action) {
+  return ptn::match<Transition>(action) | on(
+    ptn::eq<Action::Start> >> Started{},
+    _                      >> Stopped{}
+  );
+}
 ```
 
 Rules:
@@ -361,6 +364,7 @@ domain of the subject's values instead.
 
 This is the core case-expression form.
 
+<!-- snippet: cases -->
 ```cpp
 ptn::eq<1> >> 42
 ptn::is<int> >> [](int v) { return v * 2; }
@@ -397,13 +401,14 @@ free. For a value with an expensive copy, such as a `std::string` or a
 `std::variant` holding one, store a cheap value and convert it when
 the case is selected, or use a lambda:
 
+<!-- snippet: cases -->
 ```cpp
 // Copies the stored Outcome on every fallback.
 _ >> Outcome{Ignored{}}
 
 // Stores the empty Ignored and constructs the Outcome when selected.
 _ >> Ignored{} | ptn::to<Outcome>
-ptn::match<Outcome>(e) | on(..., _ >> Ignored{})
+ptn::match<Outcome>(e) | on($(ptn::is<Order>) >> accept, _ >> Ignored{})
 _ >> [] { return Outcome{Ignored{}}; }
 ```
 
@@ -469,6 +474,7 @@ the case is selected:
 struct Point { int x; int y; };
 constexpr auto pt = ptn::has<&Point::x, &Point::y>;
 
+Point p{3, 4};
 ptn::match(p) | on(
   $(pt) >> ptn::to<Point>,      // Point{x, y}
   _     >> ptn::to<Point>       // Point{}
@@ -572,6 +578,7 @@ int half = ptn::match(n) | on(_[_ % 2 == 0] >> [](int v) { return v / 2; },  // 
 Because it binds nothing, it tests a member or element without changing
 what the handler receives:
 
+<!-- snippet: cases -->
 ```cpp
 pt(_[is_prime], 0)    >> [](const Point &p) { /* the whole Point */ },
 ptn::tup(_[_ > 0], $) >> [](int second) { /* only the second element */ },
@@ -620,6 +627,7 @@ ptn::match(flag) | on(
 In C++20, V may also be a string literal or a constant of a structural
 class type:
 
+<!-- snippet: c++20 -->
 ```cpp
 ptn::match(command_name) | on(            // std::string, std::string_view or const char *
   ptn::eq<"quit"> >> quit,
@@ -701,6 +709,7 @@ match does or how it compiles.
 
 Patternia keeps binding explicit.
 
+<!-- snippet: cases -->
 ```cpp
 $               // bind the whole subject
 $(subpattern)   // bind under a subpattern
@@ -822,6 +831,7 @@ captureless lambda can use it.
 Use `_` for one bound value and a lambda for comparisons across members. The former `__`, `_0`, `arg<N>`,
 `PTN_LET`, and `PTN_WHERE` spellings have been removed rather than retained as aliases.
 
+<!-- snippet: cases -->
 ```cpp
 // Single value
 $[_ > 0]
@@ -846,6 +856,7 @@ struct Point {
   int y;
 };
 
+Point p{3, 4};
 ptn::match(p) | on(
   $(ptn::has<&Point::x, &Point::y>) >> [](int x, int y) {
     return x + y;
@@ -1029,7 +1040,7 @@ bindings left to right; a guard on one element attaches at its slot:
 ```cpp
 ptn::match(entry) | ptn::on(
   ptn::tup(0, ptn::_)                   >> "no key",
-  ptn::tup(ptn::bnd[ptn::_ > 0], ptn::bnd) >> [](int key, const std::string &value) { /* ... */ },
+  ptn::tup(ptn::bnd[ptn::_ > 0], ptn::bnd) >> [](int, const std::string &value) { return value; },
   ptn::_                                >> "other"
 );
 ```
@@ -1217,10 +1228,13 @@ expression:
 `ptn::lit_ci(value)`, an ASCII-only case-insensitive comparison. Write
 the comparison a program needs in a guard:
 
+<!-- snippet: skip removed API -->
 ```cpp
 // Before
 ptn::match(s) | on(ptn::lit_ci("hello") >> 1, _ >> 0);
+```
 
+```cpp
 // After
 bool is_hello(std::string_view s) {
   return s.size() == 5
@@ -1228,7 +1242,10 @@ bool is_hello(std::string_view s) {
            return std::tolower(static_cast<unsigned char>(x)) == y;
          });
 }
-ptn::match(s) | on(_[is_hello] >> 1, _ >> 0);
+
+int greeting(std::string_view s) {
+  return ptn::match(s) | on(_[is_hello] >> 1, _ >> 0);
+}
 ```
 
 `ptn::pred(f)`. [`_[f]`](#wildcard-guard) matches the same values and
@@ -1252,6 +1269,7 @@ position, so `auto [y, x] = pt` silently swapped the names. Test or bind
 each field at its slot with [member subpatterns](#has-subpatterns), and
 combine several bindings in a lambda:
 
+<!-- snippet: skip removed API -->
 ```cpp
 constexpr auto pt = ptn::has<&Point::x, &Point::y>;
 
@@ -1264,8 +1282,12 @@ ptn::match(p) | on(
   $(pt)[x == y]        >> (x + y),
   _                    >> -1
 );
+```
 
+```cpp
 // After
+constexpr auto pt = ptn::has<&Point::x, &Point::y>;
+
 ptn::match(p) | on(
   pt(0, 0) >> 0,
   pt($, $)[([](int x, int y) { return x == y; })] >>
@@ -1336,6 +1358,7 @@ The prefix protects the other names. Under `using namespace ptn;`, a
 local variable or parameter named `eq`, `is` or `tup` hides the
 pattern, and the code fails to parse:
 
+<!-- snippet: error -->
 ```cpp
 using namespace ptn;
 int run(int x, bool eq) {
@@ -1347,6 +1370,7 @@ An unqualified `match(t)` also looks in the namespace of `t`'s type,
 with or without a using-directive. A `match` function there, common
 in parser and regex code, can be chosen instead of Patternia's:
 
+<!-- snippet: error -->
 ```cpp
 namespace lex { struct Token { int kind; }; bool match(const Token &); }
 
