@@ -9,6 +9,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Most tests start a compiler of their own (compile_fail, codegen), so
+# running them one by one takes longer than the build.
+env:
+  CTEST_PARALLEL_LEVEL: 4
+
 jobs:
   changes:
     name: changes
