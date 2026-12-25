@@ -695,3 +695,29 @@ TEST(Range, MatchesAHalfOpenIntervalOfAnyIntegerType) {
   EXPECT_EQ(first(3, 0), 3);
   EXPECT_EQ(first(10, 0), -1);
 }
+
+// The distance between 64-bit literals may not fit in a signed type,
+// and the width of the whole 64-bit range fits in no type. The
+// constants are static because MSVC rejects local ones in a lambda
+// that captures nothing.
+TEST(LiteralPattern, SixtyFourBitLiteralsFarApart) {
+  static constexpr auto lo = std::numeric_limits<long long>::min();
+  static constexpr auto hi = std::numeric_limits<long long>::max();
+  auto                  s  = [](long long x) {
+    return match(x)
+           | on(eq<lo> >> 1, eq<0LL> >> 2, eq<hi> >> 3, _ >> 0);
+  };
+  EXPECT_EQ(s(lo), 1);
+  EXPECT_EQ(s(0), 2);
+  EXPECT_EQ(s(hi), 3);
+  EXPECT_EQ(s(-1), 0);
+
+  static constexpr auto
+       max = std::numeric_limits<unsigned long long>::max();
+  auto u   = [](unsigned long long x) {
+    return match(x) | on(eq<0ULL> >> 1, eq<max> >> 2, _ >> 0);
+  };
+  EXPECT_EQ(u(0), 1);
+  EXPECT_EQ(u(max), 2);
+  EXPECT_EQ(u(1), 0);
+}
