@@ -11107,9 +11107,10 @@ namespace ptn::detail::core::common::detail::coverage {
   // their own: state I is the pair (outer, inner) of an alternative,
   // or of empty (0) and present (1), and a state of that value, so
   // that is<T>(p) or some(p) covers the states that p covers. When
-  // the values have one state each, or there would be more than
+  // no value's type is checked, or there would be more than
   // max_states, the states stay one per alternative or presence and
-  // only a subpattern that matches every value covers one.
+  // only a subpattern that matches every value covers one. An
+  // enumeration with one enumerator is checked: eq of it covers it.
 
   // Sum of Ns..., at most max_states + 1.
   template <std::size_t... Ns>
@@ -11131,7 +11132,7 @@ namespace ptn::detail::core::common::detail::coverage {
     using alt_t = std::variant_alternative_t<J, V>;
     static constexpr std::size_t
         nested                  = states_sum<states_of<alt_t<A>>...>;
-    static constexpr bool split = nested > sizeof...(A)
+    static constexpr bool split = (is_checkable_v<alt_t<A>> || ...)
                                   && nested <= max_states;
     static constexpr std::size_t count = split ? nested
                                                : sizeof...(A);
@@ -11172,7 +11173,7 @@ namespace ptn::detail::core::common::detail::coverage {
       std::enable_if_t<pat::detail::is_nullable<S>::value>> {
     using pointee_t = meta::remove_cvref_t<
         decltype(*std::declval<S &>())>;
-    static constexpr bool split = states_of<pointee_t> > 1
+    static constexpr bool split = is_checkable_v<pointee_t>
                                   && states_of<pointee_t>
                                          < max_states;
     static constexpr std::size_t

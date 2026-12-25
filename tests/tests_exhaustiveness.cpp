@@ -302,6 +302,33 @@ TEST(Exhaustiveness, OverlappingTupleCasesThatStayReachableCompile) {
   EXPECT_EQ(r(std::string("s"), false), 6);
 }
 
+namespace single_enum {
+  enum class Only : std::uint8_t {
+    One
+  };
+} // namespace single_enum
+
+// An enumeration with one enumerator adds no state to the value that
+// holds it, but its literal still covers it.
+TEST(Exhaustiveness, SingleEnumeratorIsCoveredWhenNested) {
+  using single_enum::Only;
+  auto o = [](std::optional<Only> x) {
+    return match(x) | on(some(eq<Only::One>) >> 1, none >> 2);
+  };
+  EXPECT_EQ(o(Only::One), 1);
+  EXPECT_EQ(o(std::nullopt), 2);
+  auto v = [](const std::variant<Only, int> &x) {
+    return match(x) | on(is<Only>(eq<Only::One>) >> 1, is<int> >> 2);
+  };
+  EXPECT_EQ(v(Only::One), 1);
+  EXPECT_EQ(v(7), 2);
+  // A value outside the enumeration is reported, as for the
+  // enumeration alone.
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
+  constexpr Only not_an_enumerator = static_cast<Only>(3);
+  EXPECT_THROW(o(not_an_enumerator), ptn::bad_domain);
+}
+
 namespace enum_tests {
   enum class Coin : std::uint8_t {
     Penny,
