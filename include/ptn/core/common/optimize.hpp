@@ -1033,19 +1033,19 @@ namespace ptn::detail::core::common {
     template <typename Key>
     constexpr std::size_t static_literal_range_width(Key min_value,
                                                      Key max_value) {
-      // Computes the closed interval width `[min_value, max_value]`.
-      if constexpr (std::is_signed_v<Key>) {
-        return static_cast<std::size_t>(
-                   static_cast<std::intmax_t>(max_value)
-                   - static_cast<std::intmax_t>(min_value))
-               + 1u;
-      }
-      else {
-        return static_cast<std::size_t>(
-                   static_cast<std::uintmax_t>(max_value)
-                   - static_cast<std::uintmax_t>(min_value))
-               + 1u;
-      }
+      // Width of the closed interval `[min_value, max_value]`. The
+      // subtraction is unsigned because the difference of two signed
+      // 64-bit keys may not fit in a signed type. The width of the
+      // whole 64-bit range does not fit either and saturates.
+      const std::uintmax_t distance = static_cast<std::uintmax_t>(
+                                          max_value)
+                                      - static_cast<std::uintmax_t>(
+                                          min_value);
+      constexpr std::size_t
+          limit = std::numeric_limits<std::size_t>::max();
+      return distance >= limit
+                 ? limit
+                 : static_cast<std::size_t>(distance) + 1u;
     }
 
     // The key of a static literal case pattern, for summarizing the
