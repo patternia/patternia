@@ -3208,8 +3208,7 @@ a combination when <code>p</code> and <code>q</code> cover their parts:</p>
 <span class="p">}</span>
 </code></pre></div>
 <ul>
-<li>A missing combination is named as <code>missing_case&lt;tup&lt;value&lt;false&gt;,
-  value&lt;Light::Red&gt;&gt;&gt;</code>, with <code>any_value</code> for an unchecked element. Over
+<li>A missing combination is named as <code>missing_case&lt;tup&lt;value&lt;false&gt;, value&lt;Light::Red&gt;&gt;&gt;</code>, with <code>any_value</code> for an unchecked element. Over
   64 combinations, nothing is checked and the match needs <code>_</code>.</li>
 <li>When no case matches at run time, the element at fault throws as it
   would alone: <code>std::bad_variant_access</code> or <code>ptn::bad_domain</code>. So does
