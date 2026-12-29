@@ -316,6 +316,22 @@ TEST(HasSubpatterns, OwnedNestedMembers) {
   EXPECT_EQ(counts.moves, 2);
 }
 
+// $(has<...>) as the subpattern of a member, with members of
+// different types.
+TEST(HasSubpatterns, OwnedNestedMembersBoundTogether) {
+  struct Wrapper {
+    Owner inner;
+    int   id;
+  };
+  auto r = match(Wrapper{Owner{std::make_unique<int>(4), 5}, 6})
+           | on(has<&Wrapper::inner, &Wrapper::id>(
+                    $(has<&Owner::ptr, _ign, &Owner::tag>), $)
+                >> [](std::unique_ptr<int> ptr, int tag, int id) {
+                    return *ptr * 100 + tag * 10 + id;
+                  });
+  EXPECT_EQ(r, 456);
+}
+
 TEST(HasSubpatterns, OwnedConstMemberStaysConst) {
   struct Tagged {
     int       value;

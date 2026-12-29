@@ -77,9 +77,21 @@ namespace ptn::detail::core::common::detail {
       }
     }
 
+    // The members as types, formed once per class: Clang 22 mixes up
+    // the types of Ms... when the pack is expanded in `bindings`
+    // for a pattern inside another has<...>(...).
+    using members = std::tuple<pat::detail::member_constant<Ms>...>;
+
+    template <typename S, typename Members>
+    struct bindings_of;
+    template <typename S, typename... Members>
+    struct bindings_of<S, std::tuple<Members...>> {
+      using type = decltype(std::tuple_cat(
+          member<Members::value>(std::declval<S &>())...));
+    };
+
     template <typename S>
-    using bindings = decltype(std::tuple_cat(
-        member<Ms>(std::declval<S &>())...));
+    using bindings = typename bindings_of<S, members>::type;
 
     template <typename P, typename S, typename Hit, typename Miss>
     PTN_DETAIL_ALWAYS_INLINE static constexpr decltype(auto)
@@ -363,10 +375,7 @@ namespace ptn::detail::core::common::detail {
       using type = S;
     };
 
-    // The members as types, formed once per class. Clang 22 rejects
-    // expanding Ms... in `bindings` when a member is matched by
-    // another has<...>(...): it gives every pointer to member in the
-    // inner pack the type of one of them.
+    // Types for the same reason as in structural_bind_pattern above.
     using members = std::tuple<pat::detail::member_constant<Ms>...>;
 
     template <typename S, typename Members>
