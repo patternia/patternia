@@ -351,23 +351,36 @@ namespace ptn::detail::core::common::detail {
     // instead of a pointer-to-member error deep in result deduction.
     template <
         typename S,
-        auto M,
+        typename Member,
         bool = detail::has_member_access<std::remove_const_t<S>,
-                                         M>::value>
+                                         Member::value>::value>
     struct member_of {
       using type = std::remove_reference_t<
-          decltype(std::declval<S &>().*M)>;
+          decltype(std::declval<S &>().*Member::value)>;
     };
-    template <typename S, auto M>
-    struct member_of<S, M, false> {
+    template <typename S, typename Member>
+    struct member_of<S, Member, false> {
       using type = S;
     };
-    template <typename S, auto M>
-    using member_t = typename member_of<S, M>::type;
+
+    // The members as types, formed once per class. Clang 22 rejects
+    // expanding Ms... in `bindings` when a member is matched by
+    // another has<...>(...): it gives every pointer to member in the
+    // inner pack the type of one of them.
+    using members = std::tuple<pat::detail::member_constant<Ms>...>;
+
+    template <typename S, typename Members>
+    struct bindings_of;
+    template <typename S, typename... Members>
+    struct bindings_of<S, std::tuple<Members...>> {
+      using type = decltype(std::tuple_cat(
+          std::declval<owned_bindings_t<
+              Ps,
+              typename member_of<S, Members>::type>>()...));
+    };
 
     template <typename S>
-    using bindings = decltype(std::tuple_cat(
-        std::declval<owned_bindings_t<Ps, member_t<S, Ms>>>()...));
+    using bindings = typename bindings_of<S, members>::type;
 
     template <std::size_t I,
               typename Hit,
