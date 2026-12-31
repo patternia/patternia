@@ -16,14 +16,14 @@ removed 0.x APIs.
 ## 1. Installation (Pick One)
 
 - **Single header (fastest, zero setup)**:
-  Download `single_include/ptn/patternia.hpp` from a release tag (e.g. `v1.0.0-rc.1`)
+  Download `single_include/ptn/patternia.hpp` from a release tag (e.g. `v1.0.0`)
   or `main`, include `"patternia.hpp"`, and compile with `-std=c++17`.
 - **CMake `FetchContent`**:
   ```cmake
   include(FetchContent)
   FetchContent_Declare(patternia
     GIT_REPOSITORY https://github.com/patternia/patternia.git
-    GIT_TAG v1.0.0-rc.1
+    GIT_TAG v1.0.0
   )
   FetchContent_MakeAvailable(patternia)
   target_link_libraries(your_target PRIVATE patternia::patternia)

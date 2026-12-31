@@ -5,8 +5,8 @@ Writes two outputs to $GITHUB_OUTPUT (and prints them):
 
   code=true|false   some changed file can affect a build, a test or a
                     CI result. False only when every changed file is
-                    documentation, agent instructions or packaging
-                    metadata that no CI job builds or reads.
+                    documentation or agent instructions that no CI job
+                    builds or reads.
   perf=true|false   some changed file can affect benchmark results.
 
 Only pull_request events are filtered. Pushes, scheduled runs and manual
@@ -34,7 +34,6 @@ import sys
 NON_CODE_PREFIXES = (
     "docs/",
     "ai/",
-    "packaging/",
     ".github/ISSUE_TEMPLATE/",
 )
 NON_CODE_FILES = frozenset(

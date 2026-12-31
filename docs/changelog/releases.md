@@ -11,6 +11,7 @@ include new features; v0.9.4 also removed API. See the
 [versioning policy](https://github.com/patternia/patternia/blob/main/CONTRIBUTING.md#versioning).
 
 ## 1.0.x
+- [v1.0.0](v1.0.0.md) - January 2027
 - [v1.0.0-rc.1](v1.0.0-rc.1.md) - December 2026 (Release Candidate)
 
 ## 0.9.x

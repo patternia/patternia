@@ -11,7 +11,7 @@ Choose whichever integration matches your project.
 Download it next to your source and include it directly:
 
 ```bash
-curl -LO https://raw.githubusercontent.com/patternia/patternia/v1.0.0-rc.1/single_include/ptn/patternia.hpp
+curl -LO https://raw.githubusercontent.com/patternia/patternia/v1.0.0/single_include/ptn/patternia.hpp
 ```
 
 ```cpp
@@ -30,7 +30,7 @@ int main() {
 c++ -std=c++17 -O2 main.cpp && ./a.out
 ```
 
-- Replace `v1.0.0-rc.1` with any release tag (from `v1.0.0-rc.1` onward) or
+- Replace `v1.0.0` with any release tag (from `v1.0.0` onward) or
   `main` to track development.
 - Keeping the `ptn/` directory (`-Isingle_include`) lets you write
   `#include <ptn/patternia.hpp>` identically to a full installation.
@@ -45,7 +45,7 @@ c++ -std=c++17 -O2 main.cpp && ./a.out
 include(FetchContent)
 FetchContent_Declare(patternia
   GIT_REPOSITORY https://github.com/patternia/patternia.git
-  GIT_TAG v1.0.0-rc.1
+  GIT_TAG v1.0.0
 )
 FetchContent_MakeAvailable(patternia)
 
@@ -55,7 +55,7 @@ target_link_libraries(your_target PRIVATE patternia::patternia)
 With **CPM.cmake**:
 
 ```cmake
-CPMAddPackage("gh:patternia/patternia@1.0.0-rc.1")
+CPMAddPackage("gh:patternia/patternia@1.0.0")
 target_link_libraries(your_target PRIVATE patternia::patternia)
 ```
 
