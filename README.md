@@ -60,84 +60,38 @@ Match `std::variant`, `std::optional`, pointers, structs, tuples, enums, and int
 
 ---
 
-## Patternia vs Standard C++17
+## The compiler finds the case you forgot
 
-From the static linter pass in the bundled [Brainfuck compiler example](examples/brainfuck/) — matching two adjacent IR nodes (`std::variant` of 11 ops) for dead loops, infinite loops, and self-cancelling instructions:
+A state machine over two enums, one row per transition:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)"
-          srcset="docs/assets/compare-dark.svg">
-  <source media="(prefers-color-scheme: light)"
-          srcset="docs/assets/compare-light.svg">
-  <img alt="Side-by-side comparison of Patternia 1.0 and Standard C++17"
-       src="docs/assets/compare-light.svg"
-       width="100%">
-</picture>
-
-<details>
-<summary>Copyable C++ source (full runnable pass in <a href="examples/brainfuck/bf_ptn.hpp"><code>examples/brainfuck/bf_ptn.hpp</code></a>)</summary>
-
-**Patternia 1.0**
-
-<!-- snippet: with readme_lint.hpp -->
+<!-- snippet: error "non-exhaustive match" -->
 ```cpp
-using W = WarningKind;
+enum class State : std::uint8_t { Idle, Running, Paused };
+enum class Event : std::uint8_t { Start, Pause, Stop };
 
-auto warn = ptn::match<std::optional<W>>(
-  prev, cur) | on(
-  ptn::tup(zero_after, ptn::is<Loop>)
-    >> W::DeadAfterZero,
-  ptn::tup(
-    ptn::is<Set>(set_op(ptn::range<1, 256>)),
-    ptn::is<Loop>(loop_op($[is_empty])))
-    >> W::ConstantInfiniteLoop,
-  ptn::tup(
-    ptn::is<Add>(add_op($[_ != 0])),
-    ptn::is<Loop>(loop_op($[is_empty])))
-    >> W::ConstantInfiniteLoop,
-  ptn::tup(
-    ptn::is<Add>(add_op($)),
-    ptn::is<Add>(add_op($)))[cancels]
-    >> W::SelfCancellingOps,
-  ptn::tup(
-    ptn::is<Move>(move_op($)),
-    ptn::is<Move>(move_op($)))[cancels]
-    >> W::SelfCancellingOps,
-  _ >> std::nullopt
-);
-```
-
-**Standard C++17**
-
-<!-- snippet: with readme_lint.hpp -->
-```cpp
-using W = WarningKind;
-std::optional<W> warn;
-
-if (guarantees_zero(prev)
-    && std::holds_alternative<Loop>(cur)) {
-  warn = W::DeadAfterZero;
-} else if (auto *s = std::get_if<Set>(&prev);
-           s && s->value >= 1) {
-  if (auto *l = std::get_if<Loop>(&cur);
-      l && l->body->ops.empty())
-    warn = W::ConstantInfiniteLoop;
-} else if (auto *a = std::get_if<Add>(&prev)) {
-  if (auto *b = std::get_if<Add>(&cur);
-      b && a->delta + b->delta == 0)
-    warn = W::SelfCancellingOps;
-  else if (a->delta != 0)
-    if (auto *l = std::get_if<Loop>(&cur);
-        l && l->body->ops.empty())
-      warn = W::ConstantInfiniteLoop;
-} else if (auto *a = std::get_if<Move>(&prev)) {
-  if (auto *b = std::get_if<Move>(&cur);
-      b && a->offset + b->offset == 0)
-    warn = W::SelfCancellingOps;
+State next(State s, Event e) {
+  return ptn::match(s, e) | on(
+    ptn::tup(_,                       ptn::eq<Event::Stop>)  >> State::Idle,
+    ptn::tup(ptn::eq<State::Idle>,    ptn::eq<Event::Start>) >> State::Running,
+    ptn::tup(ptn::eq<State::Running>, ptn::eq<Event::Pause>) >> State::Paused,
+    ptn::tup(ptn::eq<State::Paused>,  ptn::eq<Event::Start>) >> State::Running
+  );
 }
 ```
 
-</details>
+This does not compile, and the error names the three pairs without a row (namespaces shortened):
+
+```text
+error: [Patternia.on]: non-exhaustive match.
+missing_case<
+  tup<value<State::Idle>,    value<Event::Pause>>,
+  tup<value<State::Running>, value<Event::Start>>,
+  tup<value<State::Paused>,  value<Event::Pause>>>
+```
+
+Handle them, or end the list with `ptn::tup($, _) >> _` to stay in the current state. A row that can never match is an error too. The same checks work for `std::variant`, `std::optional`, `bool` and integer ranges.
+
+For a larger program, see the [Brainfuck compiler](examples/brainfuck/), written with Patternia throughout.
 
 ---
 
