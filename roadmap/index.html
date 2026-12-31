@@ -996,6 +996,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../performance/v1.0.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v1.0.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../performance/v0.9.6/" class="md-nav__link">
         
   
@@ -1203,6 +1231,34 @@
     
   
     Releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/v1.0.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v1.0.0
   
 
     
@@ -2457,7 +2513,7 @@ coverage comes before the nested pattern-matrix analysis. These are
 delivery dependencies, not claims that the planned APIs exist today.</p>
 <hr />
 <h2 id="v10-stable-api-result-types-nested-patterns-and-exhaustiveness">v1.0 — Stable API: result types, nested patterns, and exhaustiveness<a class="headerlink" href="#v10-stable-api-result-types-nested-patterns-and-exhaustiveness" title="Permanent link">&para;</a></h2>
-<p><strong>Status:</strong> Release candidate (<a href="../changelog/v1.0.0-rc.1/">v1.0.0-rc.1</a>)</p>
+<p><strong>Status:</strong> Released (<a href="../changelog/v1.0.0/">v1.0.0</a>)</p>
 <p>This release combines the handler sugar already on <code>main</code> with a
 smaller, more uniform binding surface, nested and multi-subject
 patterns, and compile-time exhaustiveness checking with explicit value
@@ -2471,7 +2527,9 @@ here instead of after a deprecation release.</p>
   major release (see <code>CONTRIBUTING.md</code>).</li>
 <li>Full compiler matrix in CI: GCC, Clang and MSVC, including an MSVC
   C++17 configuration and macOS with Apple Clang.</li>
-<li>No benchmarked <code>std::variant</code> scenario slower than <code>std::visit</code>.</li>
+<li>Not met, moved to <a href="#broader-performance-work">v1.1</a>: no benchmarked
+  <code>std::variant</code> scenario slower than <code>std::visit</code>. Two guard-heavy ones
+  still are; see the <a href="../performance/v1.0.0/#known-gaps">performance note</a>.</li>
 </ul>
 <h3 id="explicit-result-type">Explicit result type<a class="headerlink" href="#explicit-result-type" title="Permanent link">&para;</a></h3>
 <p><strong>Implemented.</strong> See <a href="../api/#match-result"><code>ptn::match&lt;R&gt;</code></a>.</p>
@@ -2909,6 +2967,7 @@ replaced by <code>ptn::eq&lt;V&gt;</code> and <code>ptn::eq&lt;&gt;(x)</code> (#
 <ul>
 <li>Benchmarks for the default and call spellings, variants with 9 to 15
   alternatives, binding patterns, and nested and multi-subject matches.</li>
+<li>Small variants on Clang, which become a jump table.</li>
 <li>Investigate the scenarios that are currently slower than
   <code>std::visit</code> or a hand-written <code>switch</code>, and optimize the common
   shapes of the new nested patterns.</li>
@@ -3011,6 +3070,10 @@ concrete use case first.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="../changelog/v1.0.0/">v1.0.0</a></td>
+<td>First stable release: <code>ptn::eq</code>, <code>ptn::match&lt;R&gt;</code>, <code>ptn::some</code> / <code>ptn::none</code>, member and tuple subpatterns, multi-subject <code>ptn::match(a, b, ...)</code>, compile-time exhaustiveness and redundancy checks, checked domains with <code>on&lt;E&gt;</code> and <code>on&lt;ptn::within&lt;L, H&gt;&gt;</code>; deprecated API removed</td>
+</tr>
 <tr>
 <td><a href="../changelog/v0.9.7/">v0.9.7</a></td>
 <td>Hotfix: the installed package includes every header (v0.9.6 left four out)</td>

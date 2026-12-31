@@ -18,7 +18,7 @@
         <link rel="prev" href="../api/">
       
       
-        <link rel="next" href="v0.9.6/">
+        <link rel="next" href="v1.0.0/">
       
       
         
@@ -1081,6 +1081,34 @@
   
   
     <li class="md-nav__item">
+      <a href="v1.0.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v1.0.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="v0.9.6/" class="md-nav__link">
         
   
@@ -1288,6 +1316,34 @@
     
   
     Releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/v1.0.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v1.0.0
   
 
     
@@ -1782,7 +1838,11 @@
 <p>This section tracks performance-oriented algorithm evolution by version.</p>
 <hr />
 <h2 id="current-version">Current Version<a class="headerlink" href="#current-version" title="Permanent link">&para;</a></h2>
-<p><strong>v0.9.6</strong> sends every keyed match (dense <code>val&lt;N&gt;</code> literals, <code>lit(...)</code>
+<p><strong>v1.0.0</strong> compiles literals of an <code>enum class</code> like integer literals, and
+compares every new pattern with hand-written code, including where it is
+still slower.
+See <a href="v1.0.0/">v1.0.0 performance note</a> for details.</p>
+<p>v0.9.6 sends every keyed match (dense <code>val&lt;N&gt;</code> literals, <code>lit(...)</code>
 literals and <code>std::variant</code> alternatives, on borrowed and owned
 subjects) through one <code>switch</code> and always inlines the whole path, so
 these matches compile to the code of a hand-written <code>switch</code> on GCC as
@@ -1801,6 +1861,7 @@ introduced.</p>
 <hr />
 <h2 id="version-index">Version Index<a class="headerlink" href="#version-index" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="v1.0.0/">v1.0.0</a> (<code>enum class</code> literals; comparison with hand-written code)</li>
 <li><a href="v0.9.6/">v0.9.6</a> (one <code>switch</code> for every keyed match; owned subjects; GCC debug size)</li>
 <li><a href="v0.9.5/">v0.9.5</a> (bare <code>is&lt;T&gt;</code> / <code>alt&lt;I&gt;</code> reach the variant fast path)</li>
 <li><a href="v0.9.3/">v0.9.3</a> (variant dispatch threshold tuning)</li>
@@ -1872,13 +1933,13 @@ introduced.</p>
         
         
           
-          <a href="v0.9.6/" class="md-footer__link md-footer__link--next" aria-label="Next: v0.9.6">
+          <a href="v1.0.0/" class="md-footer__link md-footer__link--next" aria-label="Next: v1.0.0">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                v0.9.6
+                v1.0.0
               </div>
             </div>
             <div class="md-footer__button md-icon">
