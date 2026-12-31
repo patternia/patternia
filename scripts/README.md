@@ -111,9 +111,8 @@ py -3 scripts/bench_compare.py \
 `scripts/ci_changes.py` decides which CI work a pull request needs. Every
 workflow starts with a `changes` job that runs it and exposes two outputs:
 
-- `code`: false only when every changed file is documentation, agent
-  instructions (`ai/`) or packaging metadata (`packaging/`);
-  see `NON_CODE_PREFIXES` and `NON_CODE_FILES` in the script.
+- `code`: false only when every changed file is documentation or agent
+  instructions (`ai/`); see `NON_CODE_PREFIXES` and `NON_CODE_FILES` in the script.
 - `perf`: true when a changed file can affect benchmark results.
 
 Jobs that branch protection requires keep running and skip only their

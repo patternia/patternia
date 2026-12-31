@@ -43,7 +43,7 @@ delivery dependencies, not claims that the planned APIs exist today.
 
 ## v1.0 — Stable API: result types, nested patterns, and exhaustiveness { data-toc-label="v1.0" }
 
-**Status:** Release candidate ([v1.0.0-rc.1](changelog/v1.0.0-rc.1.md))
+**Status:** Released ([v1.0.0](changelog/v1.0.0.md))
 
 This release combines the handler sugar already on `main` with a
 smaller, more uniform binding surface, nested and multi-subject
@@ -59,7 +59,9 @@ here instead of after a deprecation release.
   major release (see `CONTRIBUTING.md`).
 - Full compiler matrix in CI: GCC, Clang and MSVC, including an MSVC
   C++17 configuration and macOS with Apple Clang.
-- No benchmarked `std::variant` scenario slower than `std::visit`.
+- Not met, moved to [v1.1](#broader-performance-work): no benchmarked
+  `std::variant` scenario slower than `std::visit`. Two guard-heavy ones
+  still are; see the [performance note](performance/v1.0.0.md#known-gaps).
 
 ### Explicit result type
 
@@ -577,6 +579,7 @@ This extends the ownership and binding work introduced in v0.9.6.
 
 - Benchmarks for the default and call spellings, variants with 9 to 15
   alternatives, binding patterns, and nested and multi-subject matches.
+- Small variants on Clang, which become a jump table.
 - Investigate the scenarios that are currently slower than
   `std::visit` or a hand-written `switch`, and optimize the common
   shapes of the new nested patterns.
@@ -689,6 +692,7 @@ Recent releases. Earlier versions are in the
 
 | Version | Highlights |
 |---|---|
+| [v1.0.0](changelog/v1.0.0.md) | First stable release: `ptn::eq`, `ptn::match<R>`, `ptn::some` / `ptn::none`, member and tuple subpatterns, multi-subject `ptn::match(a, b, ...)`, compile-time exhaustiveness and redundancy checks, checked domains with `on<E>` and `on<ptn::within<L, H>>`; deprecated API removed |
 | [v0.9.7](changelog/v0.9.7.md) | Hotfix: the installed package includes every header (v0.9.6 left four out) |
 | [v0.9.6](changelog/v0.9.6.md) | `$` as the final fallback; expression handlers; plain values inside patterns; `match(std::move(x))` owns the subject; literal and variant matches compile like a hand-written `switch` on GCC |
 | [v0.9.5](changelog/v0.9.5.md) | `has<...>` is tuple-like for macro-free member names; `PTN_BIND` deprecated; bare `is<T>` / `alt<I>` reach static dispatch; handler classification no longer instantiates generic lambdas |

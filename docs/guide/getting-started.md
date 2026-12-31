@@ -9,7 +9,7 @@ This guide takes you from zero to idiomatic Patternia 1.0 in five minutes.
 The fastest way to test Patternia is the generated single header:
 
 ```bash
-curl -LO https://raw.githubusercontent.com/patternia/patternia/v1.0.0-rc.1/single_include/ptn/patternia.hpp
+curl -LO https://raw.githubusercontent.com/patternia/patternia/v1.0.0/single_include/ptn/patternia.hpp
 ```
 
 Create `hello.cpp`:

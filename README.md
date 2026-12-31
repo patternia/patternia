@@ -109,22 +109,23 @@ Patternia compiles a match to the dispatch you would write by hand:
 dense literals and `std::variant` alternatives become jump tables, and
 CI checks the generated code for these shapes.
 
-Time per match in nanoseconds from the CI benchmark (v1.0.0-rc.1,
-GitHub-hosted `ubuntu-24.04`, GCC, `-O3`; lower is better). The
-hand-written column is the fastest of `switch` and `if` chains:
+Time of Patternia relative to other ways to write the same match, in the
+CI benchmark (GCC, `-O3`, median of 12 runs on GitHub-hosted
+`ubuntu-24.04`). Below 1 means Patternia is faster. "Hand-written" is the
+fastest of the `switch` and `if` versions:
 
-| Scenario | Patternia | Hand-written | `std::visit` |
-|---|---:|---:|---:|
-| 32-alternative variant | 0.91 | 0.90 | 6.77 |
-| Variant, mixed handlers | 0.98 | 1.02 | 1.10 |
-| Variant with guards | 1.42 | 1.52 | 1.50 |
-| Packet classification (struct members) | 1.45 | 1.46 | — |
-| Protocol router (variant with guards) | 2.00 | 1.63 | 1.47 |
-| Command parser | 2.63 | 2.21 | 1.92 |
+| Scenario | vs. hand-written | vs. `std::visit` |
+|---|---:|---:|
+| 32-alternative variant | 1.00 | 0.34 |
+| Variant, mixed handlers | 0.94 | 0.99 |
+| Variant with guards | 1.09 | 1.00 |
+| Protocol router (variant with guards) | 1.13 | 1.19 |
+| Command parser | 1.09 | 1.33 |
+| Packet classification (struct members) | 1.23 | — |
 
-Routers and parsers that test many guards in sequence are still about
-20% slower than the hand-written version and about 35% slower than
-`std::visit`.
+Matches that test many guards in sequence can still be slower. The
+[v1.0.0 performance note](https://patternia.cc/performance/v1.0.0/) lists
+the known gaps.
 
 See the live [CI benchmark report](https://github.com/patternia/patternia/blob/bench-charts/latest.md),
 the [Performance Notes](https://patternia.cc/performance/) and the
@@ -135,7 +136,7 @@ the [Performance Notes](https://patternia.cc/performance/) and the
 ### Single Header
 
 ```bash
-curl -LO https://raw.githubusercontent.com/patternia/patternia/v1.0.0-rc.1/single_include/ptn/patternia.hpp
+curl -LO https://raw.githubusercontent.com/patternia/patternia/v1.0.0/single_include/ptn/patternia.hpp
 ```
 
 ### CMake `FetchContent`
@@ -144,7 +145,7 @@ curl -LO https://raw.githubusercontent.com/patternia/patternia/v1.0.0-rc.1/singl
 include(FetchContent)
 FetchContent_Declare(patternia
   GIT_REPOSITORY https://github.com/patternia/patternia.git
-  GIT_TAG v1.0.0-rc.1
+  GIT_TAG v1.0.0
 )
 FetchContent_MakeAvailable(patternia)
 

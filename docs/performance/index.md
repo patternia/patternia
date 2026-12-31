@@ -6,7 +6,12 @@ This section tracks performance-oriented algorithm evolution by version.
 
 ## Current Version
 
-**v0.9.6** sends every keyed match (dense `val<N>` literals, `lit(...)`
+**v1.0.0** compiles literals of an `enum class` like integer literals, and
+compares every new pattern with hand-written code, including where it is
+still slower.
+See [v1.0.0 performance note](v1.0.0.md) for details.
+
+v0.9.6 sends every keyed match (dense `val<N>` literals, `lit(...)`
 literals and `std::variant` alternatives, on borrowed and owned
 subjects) through one `switch` and always inlines the whole path, so
 these matches compile to the code of a hand-written `switch` on GCC as
@@ -31,6 +36,7 @@ introduced.
 
 ## Version Index
 
+- [v1.0.0](v1.0.0.md) (`enum class` literals; comparison with hand-written code)
 - [v0.9.6](v0.9.6.md) (one `switch` for every keyed match; owned subjects; GCC debug size)
 - [v0.9.5](v0.9.5.md) (bare `is<T>` / `alt<I>` reach the variant fast path)
 - [v0.9.3](v0.9.3.md) (variant dispatch threshold tuning)
